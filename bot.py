@@ -89,8 +89,12 @@ class Trader:
 
 
 def quote(slug):
-    _, rows = call(f"{GAMMA}/markets?slug={slug}")
-    return Decimal(str(rows[0]["bestBid"])), Decimal(str(rows[0]["bestAsk"]))
+    for _ in range(4):
+        _, rows = call(f"{GAMMA}/markets?slug={slug}")
+        if isinstance(rows, list) and rows and rows[0].get("bestBid") is not None:
+            return Decimal(str(rows[0]["bestBid"])), Decimal(str(rows[0]["bestAsk"]))
+        time.sleep(3)
+    raise RuntimeError("no gamma quote for " + slug)
 
 
 def tick_snap(price, tick):
